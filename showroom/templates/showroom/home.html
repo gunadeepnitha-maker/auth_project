@@ -1,0 +1,269 @@
+{% extends 'showroom/base.html' %}
+{% load static %}
+
+{% block title %}GUNA CARS — Bengaluru Main Junction 3-Floor Showroom{% endblock %}
+
+{% block content %}
+<!-- Hero Flagship Section -->
+<section class="hero">
+  <img src="{% static 'showroom/images/hero_showroom.jpg' %}" alt="Guna Cars 3-Floor Glass Flagship Showroom at Bengaluru Main Junction" class="hero-bg">
+  <div class="hero-scrim"></div>
+  <div class="container hero-content">
+    <div>
+      <div class="eyebrow">
+        <span>●</span>
+        <span>MG Road – Brigade Road Main Junction · Bengaluru</span>
+      </div>
+      <h1>Three Floors of <em>Legal Indian</em> Automotive Craft.</h1>
+      <p class="hero-lead">
+        Welcome to <strong>Guna Cars</strong> — Bengaluru’s architectural three-story showroom dedicated
+        exclusively to BS-VI Phase 2 and Zero-Emission EV Indian vehicles, seamlessly connected with your
+        <strong>auth_project.guna</strong> member garage.
+      </p>
+      <div class="hero-cta-row">
+        <a href="{% url 'showroom:catalog' %}" class="btn btn-accent btn-lg">Explore All 12 Vehicles</a>
+        <a href="{% url 'showroom:location' %}" class="btn btn-outline-light btn-lg">Visit Main Junction Map</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <strong>3 Floors</strong>
+          <span>43,500 sq.ft glass gallery</span>
+        </div>
+        <div class="hero-stat">
+          <strong>{{ all_cars_count }} Icons</strong>
+          <span>Curated BS-VI &amp; EV fleet</span>
+        </div>
+        <div class="hero-stat">
+          <strong>{{ ev_hybrid_count }} Green</strong>
+          <span>Electric &amp; Strong Hybrids</span>
+        </div>
+        <div class="hero-stat">
+          <strong>KA-01–05</strong>
+          <span>In-house RTO &amp; HSRP desk</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Interactive 3-Floor Elevator Selector -->
+    <aside class="elevator-card" aria-label="Showroom Floor Elevator">
+      <div class="elevator-header">
+        <span class="elevator-title">Showroom Elevator Directory</span>
+        <span style="font-size:11px;color:#9ca3af;">Select Floor</span>
+      </div>
+      {% for floor in floors reversed %}
+        <a href="{% url 'showroom:floor' floor.number %}" class="elevator-floor-btn">
+          <div class="elev-num">L{{ floor.number }}</div>
+          <div class="elev-meta">
+            <strong>Floor {{ floor.number }} · {{ floor.name }}</strong>
+            <small>{{ floor.cars.count }} cars · {{ floor.area_sqft }} sq.ft</small>
+          </div>
+          <span style="color:#e6b184;font-size:16px;">→</span>
+        </a>
+      {% endfor %}
+    </aside>
+  </div>
+</section>
+
+<!-- Architectural 3-Floor Showcase -->
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow eyebrow-dark">Architectural Walkthrough</div>
+        <h2>Step Inside All Three Floors</h2>
+        <p>Each level at MG Road – Brigade Road Junction is purposefully zoned with distinct lighting, lounge hospitality, and Karnataka road-legal Indian cars.</p>
+      </div>
+      <a href="{% url 'showroom:catalog' %}" class="btn btn-outline">View Complete Inventory →</a>
+    </div>
+
+    <div class="floor-stack">
+      {% for floor in floors %}
+        <article class="floor-card theme-{{ floor.theme }}">
+          <div class="floor-card-media">
+            <img src="{% static floor.image_static %}" alt="Floor {{ floor.number }} — {{ floor.name }}">
+            <div class="floor-card-overlay">
+              <span class="chip chip-bay">FLOOR 0{{ floor.number }}</span>
+              <span class="chip chip-legal">{{ floor.cars.count }} Vehicles</span>
+            </div>
+          </div>
+          <div class="floor-card-body">
+            <div class="floor-wing">{{ floor.wing_label }}</div>
+            <h3>{{ floor.name }}</h3>
+            <p>{{ floor.tagline }}</p>
+            <div class="floor-meta-row">
+              <span>Bays {{ floor.bay_prefix }}-01 to {{ floor.bay_prefix }}-0{{ floor.cars.count }}</span>
+              <span>{{ floor.area_sqft }} sq.ft</span>
+            </div>
+            <a href="{% url 'showroom:floor' floor.number %}" class="btn {% if floor.theme == 'dark' %}btn-accent{% else %}btn-primary{% endif %}">
+              Enter Floor {{ floor.number }} →
+            </a>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Featured Legal Indian Vehicles -->
+<section class="section section-surface">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow eyebrow-dark">Curated Flagships</div>
+        <h2>Featured Legal Indian Cars</h2>
+        <p>Handpicked across Floors 1, 2, and 3 — spanning ₹8.99 Lakh city hatchbacks to dual-motor EVs and 4x4 icons.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a href="{% url 'showroom:compare' %}" class="btn btn-outline">Compare Side-by-Side</a>
+        <a href="{% url 'showroom:catalog' %}" class="btn btn-primary">All {{ all_cars_count }} Cars →</a>
+      </div>
+    </div>
+
+    <div class="car-grid car-grid-3">
+      {% for car in featured_cars %}
+        {% include 'showroom/partials/car_card.html' with car=car %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Legal Compliance & RTO Trust Pillars -->
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow eyebrow-dark">Compliance First</div>
+        <h2>100% Road-Legal in India &amp; Karnataka</h2>
+        <p>Every vehicle displayed inside Guna Cars Bengaluru meets Ministry of Road Transport &amp; Highways (MoRTH) homologation norms.</p>
+      </div>
+    </div>
+
+    <div class="trust-grid">
+      <div class="trust-item">
+        <div class="trust-icon">✓</div>
+        <h4>BS-VI Phase 2 &amp; EV</h4>
+        <p>Real Driving Emissions (RDE) E20-ready powertrains and zero-emission ICAT-certified electric vehicles only.</p>
+      </div>
+      <div class="trust-item">
+        <div class="trust-icon">🛡</div>
+        <h4>CMVR &amp; Safety Ready</h4>
+        <p>6–7 airbags standard across our display fleet, ESC, ABS, ISOFIX mounts, and Bharat / Global NCAP ratings.</p>
+      </div>
+      <div class="trust-item">
+        <div class="trust-icon">🏛</div>
+        <h4>Karnataka RTO Desk</h4>
+        <p>Transparent KA-01, KA-03, KA-04 &amp; KA-05 road tax estimates, HSRP plates, and FASTag issuance before delivery.</p>
+      </div>
+      <div class="trust-item">
+        <div class="trust-icon">🔐</div>
+        <h4>auth_project.guna Sync</h4>
+        <p>Log in once to shortlist cars, schedule floor test drives, and manage your garage bookings securely in MySQL.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Bengaluru Main Junction Interactive Map Section -->
+<section class="section section-dark">
+  <div class="container location-split">
+    <div>
+      <div class="eyebrow">Flagship Address · Bengaluru</div>
+      <h2 style="font-size:clamp(1.9rem,3.2vw,2.7rem);color:#fff;margin-bottom:12px;">
+        Find Us at Bengaluru’s Most Iconic Junction.
+      </h2>
+      <p style="color:#b4bcc6;margin:0 0 18px;">
+        Positioned at the corner of MG Road and Brigade Road Main Junction, directly accessible via
+        Namma Metro’s Purple Line, with underground visitor parking and 60 kW EV fast-charging bays.
+      </p>
+
+      <div class="location-list">
+        <div class="location-row">
+          <span style="font-size:18px;">📍</span>
+          <div>
+            <strong>No. 14, MG Road – Brigade Road Main Junction</strong>
+            <span>Ashok Nagar, Bengaluru, Karnataka 560001</span>
+          </div>
+        </div>
+        <div class="location-row">
+          <span style="font-size:18px;">🚇</span>
+          <div>
+            <strong>MG Road Metro Station (Purple Line)</strong>
+            <span>2-minute walk · Trinity Circle 4 mins · Cubbon Park 6 mins</span>
+          </div>
+        </div>
+        <div class="location-row">
+          <span style="font-size:18px;">⚡</span>
+          <div>
+            <strong>Customer Valet &amp; EV Charging</strong>
+            <span>Complimentary 40-car basement parking &amp; 4 DC fast chargers</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:12px;flex-wrap:wrap;">
+        <a href="{% url 'showroom:location' %}" class="btn btn-accent">Full Location Guide →</a>
+        {% if not request.user.is_authenticated %}
+          <a href="{% url 'register' %}" class="btn btn-outline-light">Create Account to Book Drive</a>
+        {% else %}
+          <a href="{% url 'dashboard' %}" class="btn btn-outline-light">Open My Garage</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="map-card" aria-label="Bengaluru Main Junction Architectural Map">
+      <svg viewBox="0 0 540 340" width="100%" height="100%" role="img" aria-label="Schematic map of Guna Cars at MG Road Brigade Road Junction Bengaluru">
+        <rect width="540" height="340" rx="14" fill="#13161b"/>
+        <!-- Subtle city grid -->
+        <g stroke="#242933" stroke-width="1">
+          <line x1="0" y1="60" x2="540" y2="60"/>
+          <line x1="0" y1="120" x2="540" y2="120"/>
+          <line x1="0" y1="220" x2="540" y2="220"/>
+          <line x1="0" y1="280" x2="540" y2="280"/>
+          <line x1="100" y1="0" x2="100" y2="340"/>
+          <line x1="190" y1="0" x2="190" y2="340"/>
+          <line x1="360" y1="0" x2="360" y2="340"/>
+          <line x1="450" y1="0" x2="450" y2="340"/>
+        </g>
+        <!-- Cubbon Park canopy block -->
+        <rect x="20" y="24" width="128" height="102" rx="12" fill="#112b22" stroke="#1e4d3b" stroke-width="1.5"/>
+        <text x="84" y="72" text-anchor="middle" fill="#6ee7b7" font-size="11" font-weight="700">CUBBON PARK</text>
+        <text x="84" y="88" text-anchor="middle" fill="#34d399" font-size="9">Green Canopy · 6 min</text>
+
+        <!-- Main arterial roads -->
+        <!-- MG Road horizontal -->
+        <rect x="0" y="150" width="540" height="32" fill="#2b313c"/>
+        <line x1="0" y1="166" x2="540" y2="166" stroke="#e6b184" stroke-width="1.5" stroke-dasharray="10 8" opacity="0.6"/>
+        <text x="56" y="143" fill="#cbd5e1" font-size="10" font-weight="700" letter-spacing="1.5">MG ROAD (PURPLE METRO LINE)</text>
+
+        <!-- Brigade Road vertical -->
+        <rect x="262" y="166" width="28" height="174" fill="#2b313c"/>
+        <line x1="276" y1="184" x2="276" y2="340" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="8 8" opacity="0.5"/>
+        <text x="302" y="294" fill="#cbd5e1" font-size="10" font-weight="700" letter-spacing="1">BRIGADE ROAD</text>
+
+        <!-- Anil Kumble / Residency Connector -->
+        <rect x="266" y="0" width="20" height="152" fill="#232830"/>
+        <text x="296" y="42" fill="#94a3b8" font-size="9.5" font-weight="600">TO VIDHANA SOUDHA</text>
+
+        <!-- MG Road Metro station marker -->
+        <rect x="358" y="114" width="108" height="28" rx="8" fill="#3b2667" stroke="#8b5cf6" stroke-width="1.5"/>
+        <text x="412" y="132" text-anchor="middle" fill="#e9d5ff" font-size="9.5" font-weight="700">M · MG ROAD METRO</text>
+
+        <!-- Trinity Circle -->
+        <circle cx="486" cy="166" r="18" fill="#1f2937" stroke="#64748b" stroke-width="2"/>
+        <text x="486" y="202" text-anchor="middle" fill="#94a3b8" font-size="9">TRINITY CIRCLE</text>
+
+        <!-- GUNA CARS Flagship 3-Floor Pin -->
+        <circle cx="276" cy="166" r="44" fill="#b86a2e" opacity="0.16"/>
+        <circle cx="276" cy="166" r="28" fill="#b86a2e" opacity="0.28"/>
+        <rect x="196" y="196" width="160" height="54" rx="12" fill="#111315" stroke="#e6b184" stroke-width="2"/>
+        <text x="276" y="217" text-anchor="middle" fill="#e6b184" font-size="11" font-weight="700" letter-spacing="1.2">GUNA CARS</text>
+        <text x="276" y="233" text-anchor="middle" fill="#ffffff" font-size="9.5">3-Floor Flagship · Main Junction</text>
+        <circle cx="276" cy="166" r="9" fill="#e6b184" stroke="#111315" stroke-width="3"/>
+
+        <!-- Residency Road lower label -->
+        <text x="42" y="308" fill="#64748b" font-size="9.5">Residency Road · Indiranagar 100ft Rd (12 min)</text>
+      </svg>
+    </div>
+  </div>
+</section>
+{% endblock %}

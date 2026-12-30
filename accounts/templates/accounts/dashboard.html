@@ -1,0 +1,135 @@
+{% extends 'showroom/base.html' %}
+{% load static %}
+
+{% block title %}My Garage Dashboard — GUNA CARS Bengaluru{% endblock %}
+
+{% block content %}
+<section class="section section-tight">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow eyebrow-dark">auth_project.guna · Connected Garage</div>
+        <h1>Welcome, {{ request.user.username }}!</h1>
+        <p>{{ request.user.email }} · Member access across all three floors at MG Road – Brigade Road Junction, Bengaluru.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a href="{% url 'showroom:catalog' %}" class="btn btn-primary">Explore Showroom</a>
+        <a href="{% url 'logout' %}" class="btn btn-danger-outline">Logout</a>
+      </div>
+    </div>
+
+    <div class="dash-stats">
+      <div class="dash-stat-card">
+        <span>Active Test Drives</span>
+        <strong>{{ active_booking_count }}</strong>
+      </div>
+      <div class="dash-stat-card">
+        <span>Saved Shortlist</span>
+        <strong>{{ wishlist_items|length }}</strong>
+      </div>
+      <div class="dash-stat-card">
+        <span>Showroom Floors</span>
+        <strong>{{ floors|length }}</strong>
+      </div>
+      <div class="dash-stat-card">
+        <span>Account Status</span>
+        <strong style="color:var(--ev-green);font-size:20px;margin-top:12px;">Verified ✓</strong>
+      </div>
+    </div>
+
+    <!-- Quick Elevator Jump -->
+    <div class="panel-card" style="display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;">
+      <div>
+        <div class="eyebrow eyebrow-dark" style="margin-bottom:4px;">Direct Floor Access</div>
+        <h3 style="font-size:20px;">Jump to Any Showroom Level</h3>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        {% for f in floors %}
+          <a href="{% url 'showroom:floor' f.number %}" class="btn {% if f.theme == 'dark' %}btn-accent{% else %}btn-outline{% endif %}">
+            Floor {{ f.number }} · {{ f.name }}
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Upcoming Bookings -->
+    <div style="margin-top:34px;">
+      <div class="section-head" style="margin-bottom:18px;">
+        <div>
+          <h2 style="font-size:24px;">Your Test Drive Appointments</h2>
+        </div>
+        <a href="{% url 'showroom:bookings' %}" class="btn btn-outline btn-sm">View All Bookings →</a>
+      </div>
+
+      {% if bookings %}
+        {% for b in bookings|slice:":3" %}
+          <div class="booking-card">
+            <div class="booking-thumb">
+              {% include 'showroom/partials/car_visual.html' with car=b.car %}
+            </div>
+            <div>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px;">
+                <span class="chip chip-dark">{{ b.booking_ref }}</span>
+                <span class="status-badge status-{{ b.status|lower }}">{{ b.status }}</span>
+                <span class="chip chip-accent">Floor {{ b.car.floor.number }} · Bay {{ b.car.bay_code }}</span>
+              </div>
+              <h3 style="font-size:18px;margin-bottom:4px;">{{ b.car.full_name }} ({{ b.car.variant }})</h3>
+              <p style="margin:0;font-size:13px;color:var(--text-muted);">
+                {{ b.preferred_date }} · {{ b.preferred_slot }} · {{ b.rto_code }} · {{ b.phone }}
+              </p>
+            </div>
+            <a href="{% url 'showroom:car_detail' b.car.slug %}" class="btn btn-outline btn-sm">View Car</a>
+          </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty-state" style="padding:32px;">
+          <h3>No test drives scheduled yet</h3>
+          <p>Pick any legal Indian vehicle across our three floors to reserve your slot.</p>
+          <a href="{% url 'showroom:catalog' %}" class="btn btn-primary btn-sm">Browse Vehicles</a>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Saved Shortlist Preview -->
+    <div style="margin-top:38px;">
+      <div class="section-head" style="margin-bottom:18px;">
+        <div>
+          <h2 style="font-size:24px;">Shortlisted Vehicles</h2>
+        </div>
+        <a href="{% url 'showroom:wishlist' %}" class="btn btn-outline btn-sm">Manage Shortlist →</a>
+      </div>
+
+      {% if wishlist_items %}
+        <div class="car-grid car-grid-3">
+          {% for item in wishlist_items|slice:":3" %}
+            <article class="car-card">
+              <div class="car-media">
+                <a href="{% url 'showroom:car_detail' item.car.slug %}" style="display:block;width:100%;height:100%;">
+                  {% include 'showroom/partials/car_visual.html' with car=item.car %}
+                </a>
+                <div class="car-media-top">
+                  <span class="chip chip-bay">F{{ item.car.floor.number }} · {{ item.car.bay_code }}</span>
+                </div>
+              </div>
+              <div class="car-body">
+                <div class="car-brand-row"><span>{{ item.car.brand }}</span><span>{{ item.car.fuel_type }}</span></div>
+                <h3 class="car-title">{{ item.car.name }}</h3>
+                <div class="car-footer" style="margin-top:10px;">
+                  <div class="car-price"><strong>₹{{ item.car.price_lakhs }} Lakh</strong></div>
+                  <a href="{% url 'showroom:car_detail' item.car.slug %}#book-drive" class="btn btn-primary btn-sm">Book Drive</a>
+                </div>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state" style="padding:32px;">
+          <h3>No cars saved yet</h3>
+          <p>Click the heart icon on any car to bookmark it for your next MG Road visit.</p>
+          <a href="{% url 'showroom:floor' 1 %}" class="btn btn-outline btn-sm">Start at Floor 1</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

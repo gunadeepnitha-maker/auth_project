@@ -1,0 +1,62 @@
+{% extends 'showroom/base.html' %}
+{% load static %}
+
+{% block title %}Floor {{ floor.number }} · {{ floor.name }} — GUNA CARS Bengaluru{% endblock %}
+
+{% block content %}
+<div class="floor-bar">
+  <div class="container" style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;">
+    <div class="floor-tabs">
+      {% for f in floors %}
+        <a href="{% url 'showroom:floor' f.number %}" class="floor-tab {% if f.number == floor.number %}active{% endif %}">
+          L{{ f.number }} · {{ f.name }}
+        </a>
+      {% endfor %}
+    </div>
+    <span style="font-size:12.5px;color:var(--text-muted);font-weight:600;">
+      Bays {{ floor.bay_prefix }}-01 – {{ floor.bay_prefix }}-0{{ cars.count }} · {{ floor.area_sqft }} sq.ft
+    </span>
+  </div>
+</div>
+
+<section class="floor-hero">
+  <img src="{% static floor.image_static %}" alt="Floor {{ floor.number }} — {{ floor.name }} interior">
+  <div class="floor-hero-scrim"></div>
+  <div class="container floor-hero-content">
+    <div class="eyebrow">FLOOR 0{{ floor.number }} · {{ floor.wing_label }}</div>
+    <h1>{{ floor.name }}</h1>
+    <p style="max-width:650px;color:#e5e7eb;font-size:15.5px;margin:0;">{{ floor.description }}</p>
+    <div class="highlight-pills">
+      {% for h in floor.highlights %}
+        <span class="highlight-pill">✓ {{ h }}</span>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section {% if floor.theme == 'dark' %}floor-theme-dark{% endif %}">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow {% if floor.theme != 'dark' %}eyebrow-dark{% endif %}">On Display Now</div>
+        <h2 {% if floor.theme == 'dark' %}style="color:#fff;"{% endif %}>Vehicles on Floor {{ floor.number }}</h2>
+        <p>{{ floor.tagline }}</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        {% if floor.number > 1 %}
+          <a href="{% url 'showroom:floor' floor.number|add:'-1' %}" class="btn {% if floor.theme == 'dark' %}btn-outline-light{% else %}btn-outline{% endif %}">↓ Down to Floor {{ floor.number|add:'-1' }}</a>
+        {% endif %}
+        {% if floor.number < 3 %}
+          <a href="{% url 'showroom:floor' floor.number|add:'1' %}" class="btn btn-accent">↑ Elevator to Floor {{ floor.number|add:'1' }}</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="car-grid">
+      {% for car in cars %}
+        {% include 'showroom/partials/car_card.html' with car=car %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

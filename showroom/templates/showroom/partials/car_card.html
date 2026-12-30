@@ -1,0 +1,65 @@
+<article class="car-card">
+  <div class="car-media">
+    <a href="{% url 'showroom:car_detail' car.slug %}" style="display:block;width:100%;height:100%;">
+      {% include 'showroom/partials/car_visual.html' with car=car %}
+    </a>
+    <div class="car-media-top">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <span class="chip chip-bay">F{{ car.floor.number }} · {{ car.bay_code }}</span>
+        {% if car.is_ev %}
+          <span class="chip chip-ev">EV</span>
+        {% elif car.fuel_type == 'Strong Hybrid' %}
+          <span class="chip chip-hybrid">Hybrid</span>
+        {% endif %}
+      </div>
+      <form method="POST" action="{% url 'showroom:toggle_wishlist' car.slug %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <button type="submit"
+                class="wish-icon-btn {% if car.id in wishlist_ids %}active{% endif %}"
+                title="{% if car.id in wishlist_ids %}Remove from shortlist{% else %}Save to shortlist{% endif %}"
+                aria-label="Toggle wishlist for {{ car.full_name }}">
+          {% if car.id in wishlist_ids %}♥{% else %}♡{% endif %}
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div class="car-body">
+    <div class="car-brand-row">
+      <span>{{ car.brand }}</span>
+      <span style="color:var(--ev-green);">{{ car.emission_standard|slice:":12" }}</span>
+    </div>
+    <a href="{% url 'showroom:car_detail' car.slug %}">
+      <h3 class="car-title">{{ car.name }}</h3>
+    </a>
+    <div class="car-variant">{{ car.variant }} · {{ car.body_type }}</div>
+
+    <div class="car-specs-mini">
+      <div>
+        <span>Fuel / Power</span>
+        <strong>{{ car.fuel_type }} · {{ car.power_output }}</strong>
+      </div>
+      <div>
+        <span>Efficiency</span>
+        <strong>{{ car.mileage_or_range }}</strong>
+      </div>
+      <div>
+        <span>Seating</span>
+        <strong>{{ car.seating_capacity }} Seats</strong>
+      </div>
+      <div>
+        <span>Airbags</span>
+        <strong>{{ car.airbags }} Std</strong>
+      </div>
+    </div>
+
+    <div class="car-footer">
+      <div class="car-price">
+        <strong>₹{{ car.price_lakhs }} Lakh</strong>
+        <span>Ex-showroom Bengaluru</span>
+      </div>
+      <a href="{% url 'showroom:car_detail' car.slug %}" class="btn btn-primary btn-sm">Inspect →</a>
+    </div>
+  </div>
+</article>

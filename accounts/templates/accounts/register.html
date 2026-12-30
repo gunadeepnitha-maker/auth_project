@@ -1,0 +1,64 @@
+{% extends 'showroom/base.html' %}
+{% load static %}
+
+{% block title %}Create Account — GUNA CARS (auth_project.guna){% endblock %}
+
+{% block content %}
+<div class="auth-shell">
+  <aside class="auth-visual">
+    <img src="{% static 'showroom/images/hero_showroom.jpg' %}" alt="Guna Cars 3-Floor Showroom Bengaluru Main Junction">
+    <div class="auth-visual-scrim"></div>
+    <div class="auth-visual-copy">
+      <div class="eyebrow">Join Guna Cars Bengaluru</div>
+      <h2>Three Floors. One Seamless Member Pass.</h2>
+      <p style="color:#d1d5db;font-size:14.5px;margin:0;">
+        Create your <strong>auth_project.guna</strong> account to shortlist BS-VI Phase 2 &amp; EV Indian cars
+        and reserve priority test drives at MG Road – Brigade Road Junction.
+      </p>
+    </div>
+  </aside>
+
+  <section class="auth-form-side">
+    <div class="auth-card">
+      <div class="eyebrow eyebrow-dark" style="margin-bottom:8px;">New Member Pass</div>
+      <h1>Create Account</h1>
+      <p class="auth-subtitle">Instant access to your garage, shortlist &amp; test-drive slots.</p>
+
+      <form method="POST" action="{% url 'register' %}" onsubmit="return validateRegisterForm()" style="display:grid;gap:14px;">
+        {% csrf_token %}
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+
+        <div class="field">
+          <label for="reg-username">Username</label>
+          <input type="text" name="username" id="reg-username" placeholder="Choose a username" required>
+        </div>
+
+        <div class="field">
+          <label for="reg-email">Email Address</label>
+          <input type="email" name="email" id="reg-email" placeholder="name@example.com" required>
+        </div>
+
+        <div class="field">
+          <label for="reg-password">Password</label>
+          <input type="password" name="password" id="reg-password" placeholder="At least 6 characters" required>
+        </div>
+
+        <div class="field">
+          <label for="reg-confirm">Confirm Password</label>
+          <input type="password" name="confirm_password" id="reg-confirm" placeholder="Re-enter password" required>
+          <label class="show-pass-row">
+            <input type="checkbox" onclick="togglePassword('reg-password'); togglePassword('reg-confirm')">
+            <span>Show Passwords</span>
+          </label>
+        </div>
+
+        <button type="submit" class="btn btn-accent btn-lg" style="width:100%;">Create Guna Cars Account →</button>
+      </form>
+
+      <p class="auth-foot">
+        Already registered? <a href="{% url 'login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Sign in here</a>
+      </p>
+    </div>
+  </section>
+</div>
+{% endblock %}

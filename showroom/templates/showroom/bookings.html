@@ -1,0 +1,61 @@
+{% extends 'showroom/base.html' %}
+
+{% block title %}Test Drive Bookings — GUNA CARS Bengaluru{% endblock %}
+
+{% block content %}
+<section class="section section-tight">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow eyebrow-dark">auth_project.guna · Member Appointments</div>
+        <h1>Your Test Drive Bookings</h1>
+        <p>Show up at MG Road – Brigade Road Junction with your booking reference and valid Indian driving license.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a href="{% url 'dashboard' %}" class="btn btn-outline">← Member Dashboard</a>
+        <a href="{% url 'showroom:catalog' %}" class="btn btn-primary">Book Another Drive</a>
+      </div>
+    </div>
+
+    {% if bookings %}
+      {% for b in bookings %}
+        <div class="booking-card">
+          <div class="booking-thumb">
+            {% include 'showroom/partials/car_visual.html' with car=b.car %}
+          </div>
+          <div>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
+              <span class="chip chip-dark">{{ b.booking_ref }}</span>
+              <span class="status-badge status-{{ b.status|lower }}">{{ b.status }}</span>
+              <span class="chip chip-accent">Floor {{ b.car.floor.number }} · Bay {{ b.car.bay_code }}</span>
+            </div>
+            <h3 style="font-size:20px;margin-bottom:4px;">{{ b.car.full_name }} — {{ b.car.variant }}</h3>
+            <p style="margin:0;font-size:13.5px;color:var(--text-muted);">
+              <strong>Date:</strong> {{ b.preferred_date }} · <strong>Slot:</strong> {{ b.preferred_slot }} ·
+              <strong>RTO:</strong> {{ b.rto_code }} · <strong>Phone:</strong> {{ b.phone }}
+            </p>
+            {% if b.notes %}
+              <p style="margin:6px 0 0;font-size:12.5px;color:var(--text-muted);">Note: {{ b.notes }}</p>
+            {% endif %}
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end;">
+            <a href="{% url 'showroom:car_detail' b.car.slug %}" class="btn btn-outline btn-sm">View Car</a>
+            {% if b.status != 'Cancelled' %}
+              <form method="POST" action="{% url 'showroom:cancel_booking' b.id %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger-outline btn-sm">Cancel Slot</button>
+              </form>
+            {% endif %}
+          </div>
+        </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty-state">
+        <h3>No test drives booked yet</h3>
+        <p>Explore any of our 3 floors and pick a convenient time slot at Bengaluru Main Junction.</p>
+        <a href="{% url 'showroom:catalog' %}" class="btn btn-primary">Explore Showroom</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

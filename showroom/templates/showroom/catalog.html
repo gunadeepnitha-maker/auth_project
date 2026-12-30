@@ -1,0 +1,96 @@
+{% extends 'showroom/base.html' %}
+
+{% block title %}All Vehicles — GUNA CARS Bengaluru{% endblock %}
+
+{% block content %}
+<div class="floor-bar">
+  <div class="container" style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;">
+    <div class="floor-tabs">
+      <a href="{% url 'showroom:catalog' %}" class="floor-tab {% if not filters.floor %}active{% endif %}">All 3 Floors</a>
+      {% for f in floors %}
+        <a href="{% url 'showroom:catalog' %}?floor={{ f.number }}"
+           class="floor-tab {% if filters.floor == f.number|stringformat:'s' %}active{% endif %}">
+          Floor {{ f.number }} · {{ f.name }}
+        </a>
+      {% endfor %}
+    </div>
+    <span style="font-size:13px;color:var(--text-muted);font-weight:600;">Showing {{ cars.count }} legal Indian vehicles</span>
+  </div>
+</div>
+
+<section class="section section-tight">
+  <div class="container">
+    <div class="section-head" style="margin-bottom:24px;">
+      <div>
+        <div class="eyebrow eyebrow-dark">Showroom Inventory</div>
+        <h1>{% if active_floor %}Floor {{ active_floor.number }} — {{ active_floor.name }}{% else %}All Three Floors{% endif %}</h1>
+        <p>{% if active_floor %}{{ active_floor.tagline }}{% else %}Filter across our BS-VI Phase 2, Strong Hybrid, and Zero-Emission EV lineup in Bengaluru.{% endif %}</p>
+      </div>
+      <a href="{% url 'showroom:compare' %}" class="btn btn-outline">Compare Models</a>
+    </div>
+
+    <form method="GET" action="{% url 'showroom:catalog' %}" class="filter-bar">
+      <div class="filter-grid">
+        <div class="field">
+          <label for="f-q">Search Model / Bay</label>
+          <input id="f-q" type="text" name="q" value="{{ filters.q }}" placeholder="Creta, EV, A-02, Tata...">
+        </div>
+        <div class="field">
+          <label for="f-floor">Floor</label>
+          <select id="f-floor" name="floor">
+            <option value="">All Floors</option>
+            {% for f in floors %}
+              <option value="{{ f.number }}" {% if filters.floor == f.number|stringformat:'s' %}selected{% endif %}>Floor {{ f.number }} · {{ f.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label for="f-fuel">Fuel Type</label>
+          <select id="f-fuel" name="fuel">
+            <option value="">All Powertrains</option>
+            {% for fuel in fuel_choices %}
+              <option value="{{ fuel }}" {% if filters.fuel == fuel %}selected{% endif %}>{{ fuel }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label for="f-budget">Budget (Ex-Showroom)</label>
+          <select id="f-budget" name="budget">
+            <option value="">Any Budget</option>
+            <option value="under15" {% if filters.budget == 'under15' %}selected{% endif %}>Under ₹15 Lakh</option>
+            <option value="15to25" {% if filters.budget == '15to25' %}selected{% endif %}>₹15L – ₹25 Lakh</option>
+            <option value="above25" {% if filters.budget == 'above25' %}selected{% endif %}>Above ₹25 Lakh</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="f-sort">Sort By</label>
+          <select id="f-sort" name="sort">
+            <option value="floor" {% if filters.sort == 'floor' %}selected{% endif %}>Floor &amp; Bay Order</option>
+            <option value="price_asc" {% if filters.sort == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+            <option value="price_desc" {% if filters.sort == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+            <option value="name" {% if filters.sort == 'name' %}selected{% endif %}>Brand A–Z</option>
+          </select>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button type="submit" class="btn btn-primary">Apply</button>
+          <a href="{% url 'showroom:catalog' %}" class="btn btn-outline">Reset</a>
+        </div>
+      </div>
+    </form>
+
+    {% if cars %}
+      <div class="car-grid">
+        {% for car in cars %}
+          {% include 'showroom/partials/car_card.html' with car=car %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h3>No matching vehicles on these floors</h3>
+        <p>Try clearing one of your filters or exploring all three showroom levels.</p>
+        <a href="{% url 'showroom:catalog' %}" class="btn btn-primary">Reset Filters</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

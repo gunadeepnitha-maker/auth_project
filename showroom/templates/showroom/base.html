@@ -1,0 +1,150 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}GUNA CARS — Bengaluru Main Junction 3-Floor Showroom{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'showroom/showroom.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <div class="top-strip">
+    <div class="container">
+      <div class="top-strip-left">
+        <span><span class="status-dot"></span><strong>Open Today</strong> 10:00 AM – 8:30 PM</span>
+        <span>·</span>
+        <span>MG Road – Brigade Road Main Junction, Bengaluru 560001</span>
+      </div>
+      <div class="top-strip-right">
+        <span>100% BS-VI Phase 2 &amp; EV Legal Indian Vehicles</span>
+        <span> · </span>
+        <strong>KA-01 / KA-03 / KA-04 / KA-05 RTO Desk</strong>
+      </div>
+    </div>
+  </div>
+
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="{% url 'showroom:home' %}" class="brand">
+        <div class="brand-mark">G<span>C</span></div>
+        <div class="brand-text">
+          <span class="brand-name">GUNA CARS</span>
+          <span class="brand-sub">Bengaluru · 3 Floors</span>
+        </div>
+      </a>
+
+      <nav class="nav-links" id="mainNavLinks" aria-label="Primary">
+        <a href="{% url 'showroom:home' %}" class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}">Home</a>
+        <a href="{% url 'showroom:floor' 1 %}" class="nav-link {% if request.path == '/floor/1/' %}active{% endif %}">Floor 1</a>
+        <a href="{% url 'showroom:floor' 2 %}" class="nav-link {% if request.path == '/floor/2/' %}active{% endif %}">Floor 2</a>
+        <a href="{% url 'showroom:floor' 3 %}" class="nav-link {% if request.path == '/floor/3/' %}active{% endif %}">Floor 3</a>
+        <a href="{% url 'showroom:catalog' %}" class="nav-link {% if request.resolver_match.url_name == 'catalog' %}active{% endif %}">All Cars</a>
+        <a href="{% url 'showroom:compare' %}" class="nav-link {% if request.resolver_match.url_name == 'compare' %}active{% endif %}">Compare</a>
+        <a href="{% url 'showroom:location' %}" class="nav-link {% if request.resolver_match.url_name == 'location' %}active{% endif %}">Location</a>
+      </nav>
+
+      <div class="nav-actions">
+        {% if request.user.is_authenticated %}
+          <a href="{% url 'showroom:wishlist' %}" class="icon-badge-btn" title="Shortlisted Cars">
+            ♥ <span class="badge-count">{{ nav_wishlist_count }}</span>
+          </a>
+          <a href="{% url 'dashboard' %}" class="user-pill">
+            <span class="user-avatar">{{ request.user.username|slice:":1" }}</span>
+            <span>{{ request.user.username }}</span>
+          </a>
+          <a href="{% url 'logout' %}" class="btn btn-outline btn-sm">Logout</a>
+        {% else %}
+          <a href="{% url 'login' %}" class="btn btn-outline btn-sm">Sign In</a>
+          <a href="{% url 'register' %}" class="btn btn-primary btn-sm">Join Guna Cars</a>
+        {% endif %}
+        <button class="mobile-menu-btn" type="button" onclick="toggleMobileNav()" aria-label="Toggle Menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  {% if messages %}
+    <div class="container messages-wrap">
+      {% for message in messages %}
+        <div class="flash {{ message.tags }}">
+          <span>{{ message }}</span>
+          <button type="button" onclick="this.parentElement.remove()" style="background:none;border:none;cursor:pointer;font-size:16px;color:inherit;">×</button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="brand" style="margin-bottom:14px;">
+            <div class="brand-mark" style="border-color:rgba(230,177,132,0.5);">G<span>C</span></div>
+            <div class="brand-text">
+              <span class="brand-name" style="color:#fff;">GUNA CARS</span>
+              <span class="brand-sub" style="color:#9ca3af;">Bengaluru Main Junction</span>
+            </div>
+          </div>
+          <p style="font-size:13.5px;max-width:340px;margin:0;">
+            A three-floor architectural automotive showroom at MG Road – Brigade Road Main Junction,
+            offering strictly legal, BS-VI Phase 2 &amp; Zero-Emission EV Indian vehicles connected with
+            your <strong>auth_project.guna</strong> member account.
+          </p>
+        </div>
+
+        <div>
+          <h4>Showroom Floors</h4>
+          <ul>
+            <li><a href="{% url 'showroom:floor' 1 %}">Floor 1 · City &amp; EV Hub</a></li>
+            <li><a href="{% url 'showroom:floor' 2 %}">Floor 2 · SUV &amp; Family Lounge</a></li>
+            <li><a href="{% url 'showroom:floor' 3 %}">Floor 3 · Executive &amp; Sky Deck</a></li>
+            <li><a href="{% url 'showroom:catalog' %}">Browse All 12 Vehicles</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4>Member Account</h4>
+          <ul>
+            {% if request.user.is_authenticated %}
+              <li><a href="{% url 'dashboard' %}">My Garage Dashboard</a></li>
+              <li><a href="{% url 'showroom:bookings' %}">Test Drive Bookings</a></li>
+              <li><a href="{% url 'showroom:wishlist' %}">Saved Shortlist</a></li>
+              <li><a href="{% url 'logout' %}">Sign Out</a></li>
+            {% else %}
+              <li><a href="{% url 'login' %}">Sign In (auth_project.guna)</a></li>
+              <li><a href="{% url 'register' %}">Create Member Account</a></li>
+              <li><a href="{% url 'showroom:compare' %}">Compare Vehicles</a></li>
+              <li><a href="{% url 'showroom:location' %}">Visit Showroom</a></li>
+            {% endif %}
+          </ul>
+        </div>
+
+        <div>
+          <h4>Visit Bengaluru Flagship</h4>
+          <ul>
+            <li>No. 14, MG Road – Brigade Road Junction</li>
+            <li>Ashok Nagar, Bengaluru, Karnataka 560001</li>
+            <li>Metro: MG Road Station (Purple Line · 2 min walk)</li>
+            <li>Hours: Mon–Sun · 10:00 AM – 8:30 PM</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 Guna Cars Bengaluru. Connected with <strong>auth_project.guna</strong> authentication.</span>
+        <span>All models shown are indicative ex-showroom Bengaluru prices; verify final invoice &amp; RTO tax in-showroom.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="{% static 'showroom/showroom.js' %}"></script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

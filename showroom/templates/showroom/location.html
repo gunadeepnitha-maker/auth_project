@@ -1,0 +1,108 @@
+{% extends 'showroom/base.html' %}
+{% load static %}
+
+{% block title %}Location & Floor Directory — GUNA CARS Bengaluru{% endblock %}
+
+{% block content %}
+<section class="section section-dark">
+  <div class="container location-split">
+    <div>
+      <div class="eyebrow">Flagship Showroom · Bengaluru</div>
+      <h1 style="font-size:clamp(2.1rem,4vw,3.3rem);color:#fff;margin-bottom:14px;">
+        MG Road – Brigade Road Main Junction
+      </h1>
+      <p style="color:#b4bcc6;font-size:15.5px;margin:0 0 22px;">
+        Our three-floor architectural glass pavilion stands at Bengaluru’s premier downtown junction —
+        engineered for effortless test-drive access, Namma Metro convenience, EV fast charging, and
+        transparent Karnataka RTO registration under one roof.
+      </p>
+
+      <div class="location-list">
+        <div class="location-row">
+          <span style="font-size:18px;">🏢</span>
+          <div>
+            <strong>Street Address</strong>
+            <span>No. 14, MG Road – Brigade Road Junction, Ashok Nagar, Bengaluru, KA 560001</span>
+          </div>
+        </div>
+        <div class="location-row">
+          <span style="font-size:18px;">🕒</span>
+          <div>
+            <strong>Showroom Hours</strong>
+            <span>Open all 7 days · 10:00 AM – 8:30 PM (Evening Sky Deck tours till 9:00 PM Fri–Sun)</span>
+          </div>
+        </div>
+        <div class="location-row">
+          <span style="font-size:18px;">🚇</span>
+          <div>
+            <strong>Nearest Metro &amp; Landmarks</strong>
+            <span>MG Road Metro (2 min walk) · Trinity Circle (4 min) · Cubbon Park (6 min)</span>
+          </div>
+        </div>
+        <div class="location-row">
+          <span style="font-size:18px;">⚡</span>
+          <div>
+            <strong>Parking &amp; EV Fast Charging</strong>
+            <span>B1/B2 Valet Parking (40 bays) + four 60 kW DC fast chargers</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="map-card">
+      <img src="{% static 'showroom/images/hero_showroom.jpg' %}" alt="Guna Cars Bengaluru Main Junction Exterior" style="border-radius:14px;width:100%;aspect-ratio:16/10;object-fit:cover;margin-bottom:16px;">
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center;">
+        <div style="background:rgba(255,255,255,0.06);padding:12px;border-radius:12px;">
+          <strong style="display:block;color:#e6b184;font-family:var(--font-display);font-size:18px;">12.9756° N</strong>
+          <span style="font-size:11px;color:#9ca3af;">Latitude</span>
+        </div>
+        <div style="background:rgba(255,255,255,0.06);padding:12px;border-radius:12px;">
+          <strong style="display:block;color:#e6b184;font-family:var(--font-display);font-size:18px;">77.6066° E</strong>
+          <span style="font-size:11px;color:#9ca3af;">Longitude</span>
+        </div>
+        <div style="background:rgba(255,255,255,0.06);padding:12px;border-radius:12px;">
+          <strong style="display:block;color:#6ee7b7;font-family:var(--font-display);font-size:18px;">KA-01</strong>
+          <span style="font-size:11px;color:#9ca3af;">Central Zone</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow eyebrow-dark">Vertical Floor Plan</div>
+        <h2>Complete Three-Floor Directory</h2>
+        <p>Start at Ground Level Plaza and ride the panoramic glass elevator through all three curated automotive floors.</p>
+      </div>
+    </div>
+
+    <div class="floor-stack">
+      {% for floor in floors %}
+        <article class="floor-card theme-{{ floor.theme }}">
+          <div class="floor-card-media">
+            <img src="{% static floor.image_static %}" alt="Floor {{ floor.number }} — {{ floor.name }}">
+            <div class="floor-card-overlay">
+              <span class="chip chip-bay">LEVEL {{ floor.number }}</span>
+              <span class="chip chip-legal">Bays {{ floor.bay_prefix }}</span>
+            </div>
+          </div>
+          <div class="floor-card-body">
+            <div class="floor-wing">{{ floor.wing_label }}</div>
+            <h3>{{ floor.name }}</h3>
+            <p>{{ floor.description }}</p>
+            <ul style="list-style:none;padding:0;margin:0 0 18px;font-size:12.5px;display:grid;gap:6px;">
+              {% for h in floor.highlights %}
+                <li><span style="color:var(--ev-green);font-weight:700;">✓</span> {{ h }}</li>
+              {% endfor %}
+            </ul>
+            <a href="{% url 'showroom:floor' floor.number %}" class="btn {% if floor.theme == 'dark' %}btn-accent{% else %}btn-primary{% endif %}">Explore Floor {{ floor.number }} →</a>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

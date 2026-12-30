@@ -1,0 +1,85 @@
+{% extends 'showroom/base.html' %}
+
+{% block title %}Compare Indian Cars — GUNA CARS Bengaluru{% endblock %}
+
+{% block content %}
+<section class="section section-tight">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow eyebrow-dark">Side-by-Side Spec Studio</div>
+        <h1>Compare Legal Indian Cars</h1>
+        <p>Select up to 3 vehicles across Floor 1, Floor 2, and Floor 3 to compare specs, Karnataka on-road estimates, and safety ratings.</p>
+      </div>
+    </div>
+
+    <form method="GET" action="{% url 'showroom:compare' %}" class="filter-bar">
+      <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <strong style="font-size:12px;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);margin-right:6px;">Pick up to 3:</strong>
+          <select id="cmp1" style="padding:9px 12px;border-radius:10px;border:1px solid var(--border-strong);">
+            {% for c in all_cars %}
+              <option value="{{ c.slug }}" {% if selected_slugs.0 == c.slug %}selected{% endif %}>F{{ c.floor.number }} · {{ c.full_name }}</option>
+            {% endfor %}
+          </select>
+          <select id="cmp2" style="padding:9px 12px;border-radius:10px;border:1px solid var(--border-strong);">
+            <option value="">— Slot 2 —</option>
+            {% for c in all_cars %}
+              <option value="{{ c.slug }}" {% if selected_slugs.1 == c.slug %}selected{% endif %}>F{{ c.floor.number }} · {{ c.full_name }}</option>
+            {% endfor %}
+          </select>
+          <select id="cmp3" style="padding:9px 12px;border-radius:10px;border:1px solid var(--border-strong);">
+            <option value="">— Slot 3 —</option>
+            {% for c in all_cars %}
+              <option value="{{ c.slug }}" {% if selected_slugs.2 == c.slug %}selected{% endif %}>F{{ c.floor.number }} · {{ c.full_name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <input type="hidden" name="cars" id="cmpJoined">
+        <button type="submit" class="btn btn-primary" onclick="var v=[document.getElementById('cmp1').value,document.getElementById('cmp2').value,document.getElementById('cmp3').value].filter(Boolean);document.getElementById('cmpJoined').value=v.join(',');">Compare Selected →</button>
+      </div>
+    </form>
+
+    {% if compare_items %}
+      <div class="table-wrap">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>Specification</th>
+              {% for car, on_road in compare_items %}
+                <th style="min-width:220px;">
+                  <div style="margin-bottom:10px;border-radius:12px;overflow:hidden;aspect-ratio:16/10;">
+                    {% include 'showroom/partials/car_visual.html' with car=car %}
+                  </div>
+                  <div style="font-size:11px;color:var(--accent);text-transform:uppercase;letter-spacing:0.08em;">Floor {{ car.floor.number }} · Bay {{ car.bay_code }}</div>
+                  <div style="font-family:var(--font-display);font-size:18px;color:var(--obsidian);margin:2px 0;">{{ car.full_name }}</div>
+                  <div style="font-size:12px;color:var(--text-muted);font-weight:500;">{{ car.variant }}</div>
+                </th>
+              {% endfor %}
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Ex-Showroom Bengaluru</td>{% for car, on_road in compare_items %}<td><strong>₹{{ car.price_lakhs }} Lakh</strong></td>{% endfor %}</tr>
+            <tr><td>Est. KA-01 On-Road</td>{% for car, on_road in compare_items %}<td><strong style="color:var(--accent);">₹{{ on_road.total_lakhs }} Lakh</strong></td>{% endfor %}</tr>
+            <tr><td>Showroom Floor</td>{% for car, on_road in compare_items %}<td>Floor {{ car.floor.number }} · {{ car.floor.name }}</td>{% endfor %}</tr>
+            <tr><td>Powertrain</td>{% for car, on_road in compare_items %}<td>{{ car.fuel_type }}</td>{% endfor %}</tr>
+            <tr><td>Engine / Battery</td>{% for car, on_road in compare_items %}<td>{{ car.engine_or_battery }}</td>{% endfor %}</tr>
+            <tr><td>Power / Torque</td>{% for car, on_road in compare_items %}<td>{{ car.power_output }} / {{ car.torque_output|default:'—' }}</td>{% endfor %}</tr>
+            <tr><td>Transmission</td>{% for car, on_road in compare_items %}<td>{{ car.transmission }}</td>{% endfor %}</tr>
+            <tr><td>ARAI / MIDC</td>{% for car, on_road in compare_items %}<td><strong>{{ car.mileage_or_range }}</strong></td>{% endfor %}</tr>
+            <tr><td>Seating / Boot</td>{% for car, on_road in compare_items %}<td>{{ car.seating_capacity }} Seats · {{ car.boot_space_litres }} L</td>{% endfor %}</tr>
+            <tr><td>Emission Norm</td>{% for car, on_road in compare_items %}<td><span class="chip chip-legal">{{ car.emission_standard }}</span></td>{% endfor %}</tr>
+            <tr><td>Safety &amp; Airbags</td>{% for car, on_road in compare_items %}<td>{{ car.airbags }} Airbags · {{ car.safety_rating }}</td>{% endfor %}</tr>
+            <tr>
+              <td>Action</td>
+              {% for car, on_road in compare_items %}
+                <td><a href="{% url 'showroom:car_detail' car.slug %}" class="btn btn-primary btn-sm">Inspect / Book →</a></td>
+              {% endfor %}
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends 'showroom/base.html' %}
+
+{% block title %}My Shortlist — GUNA CARS Bengaluru{% endblock %}
+
+{% block content %}
+<section class="section section-tight">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow eyebrow-dark">auth_project.guna · Member Garage</div>
+        <h1>Saved Shortlist</h1>
+        <p>Vehicles shortlisted by <strong>{{ request.user.username }}</strong> across all three floors of Guna Cars.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a href="{% url 'dashboard' %}" class="btn btn-outline">← Member Dashboard</a>
+        <a href="{% url 'showroom:catalog' %}" class="btn btn-primary">Browse Showroom</a>
+      </div>
+    </div>
+
+    {% if items %}
+      <div class="car-grid car-grid-3">
+        {% for item in items %}
+          <article class="car-card">
+            <div class="car-media">
+              <a href="{% url 'showroom:car_detail' item.car.slug %}" style="display:block;width:100%;height:100%;">
+                {% include 'showroom/partials/car_visual.html' with car=item.car %}
+              </a>
+              <div class="car-media-top">
+                <span class="chip chip-bay">F{{ item.car.floor.number }} · {{ item.car.bay_code }}</span>
+                <form method="POST" action="{% url 'showroom:toggle_wishlist' item.car.slug %}">
+                  {% csrf_token %}
+                  <input type="hidden" name="next" value="{% url 'showroom:wishlist' %}">
+                  <button type="submit" class="wish-icon-btn active" title="Remove">♥</button>
+                </form>
+              </div>
+            </div>
+            <div class="car-body">
+              <div class="car-brand-row">
+                <span>{{ item.car.brand }}</span>
+                <span>{{ item.car.fuel_type }}</span>
+              </div>
+              <h3 class="car-title">{{ item.car.name }}</h3>
+              <div class="car-variant">{{ item.car.variant }}</div>
+              <div class="car-footer">
+                <div class="car-price">
+                  <strong>₹{{ item.car.price_lakhs }} Lakh</strong>
+                  <span>Ex-showroom BLR</span>
+                </div>
+                <a href="{% url 'showroom:car_detail' item.car.slug %}#book-drive" class="btn btn-primary btn-sm">Book Drive</a>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h3>Your shortlist is empty</h3>
+        <p>Tap the heart icon on any car across Floors 1, 2, or 3 to save it to your garage.</p>
+        <a href="{% url 'showroom:catalog' %}" class="btn btn-primary">Explore All 12 Cars</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

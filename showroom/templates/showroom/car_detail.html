@@ -1,0 +1,246 @@
+{% extends 'showroom/base.html' %}
+
+{% block title %}{{ car.full_name }} ({{ car.variant }}) — GUNA CARS Bengaluru{% endblock %}
+
+{% block content %}
+<div class="floor-bar">
+  <div class="container" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+    <div style="font-size:13px;color:var(--text-muted);">
+      <a href="{% url 'showroom:home' %}">Home</a> /
+      <a href="{% url 'showroom:floor' car.floor.number %}">Floor {{ car.floor.number }} · {{ car.floor.name }}</a> /
+      <strong style="color:var(--obsidian);">{{ car.full_name }}</strong>
+    </div>
+    <span class="chip chip-dark">Showroom Bay {{ car.bay_code }}</span>
+  </div>
+</div>
+
+<section class="section section-tight">
+  <div class="container detail-grid">
+    <!-- Left Column: Showcase, Specs, Compliance, Features -->
+    <div>
+      <div class="detail-stage">
+        <div class="detail-stage-img">
+          {% include 'showroom/partials/car_visual.html' with car=car %}
+          <div class="car-media-top">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <span class="chip chip-bay">FLOOR {{ car.floor.number }} · BAY {{ car.bay_code }}</span>
+              <span class="chip chip-legal">{{ car.emission_standard }}</span>
+            </div>
+            <span id="detailColorBadge" style="width:18px;height:18px;border-radius:50%;background:{{ car.accent_color }};border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.2);"></span>
+          </div>
+        </div>
+        <div class="detail-stage-bar">
+          <div>
+            <span style="font-size:11px;text-transform:uppercase;letter-spacing:0.1em;color:var(--text-muted);font-weight:700;">Factory Shade</span>
+            <strong id="selectedColorName" style="display:block;font-size:14px;">{{ car.colors.0.name|default:'Signature Finish' }}</strong>
+          </div>
+          <div class="swatch-row">
+            {% for col in car.colors %}
+              <button type="button"
+                      class="swatch {% if forloop.first %}active{% endif %}"
+                      style="background:{{ col.hex }};"
+                      data-color-name="{{ col.name }}"
+                      data-color-hex="{{ col.hex }}"
+                      title="{{ col.name }}"
+                      aria-label="Select paint {{ col.name }}"></button>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Technical Specifications -->
+      <div class="panel-card" style="margin-top:22px;">
+        <div class="eyebrow eyebrow-dark" style="margin-bottom:6px;">Verified Specification Sheet</div>
+        <h2 style="font-size:24px;">Engineering &amp; Dimensions</h2>
+        <div class="specs-grid">
+          <div class="spec-box"><span>Engine / Battery</span><strong>{{ car.engine_or_battery }}</strong></div>
+          <div class="spec-box"><span>Power Output</span><strong>{{ car.power_output }}</strong></div>
+          <div class="spec-box"><span>Torque</span><strong>{{ car.torque_output|default:'—' }}</strong></div>
+          <div class="spec-box"><span>Transmission</span><strong>{{ car.transmission }}</strong></div>
+          <div class="spec-box"><span>ARAI / MIDC</span><strong>{{ car.mileage_or_range }}</strong></div>
+          <div class="spec-box"><span>Seating</span><strong>{{ car.seating_capacity }} Adults</strong></div>
+          <div class="spec-box"><span>Boot Space</span><strong>{{ car.boot_space_litres }} L</strong></div>
+          <div class="spec-box"><span>Airbags</span><strong>{{ car.airbags }} Standard</strong></div>
+        </div>
+
+        <div class="legal-box">
+          <h4>✓ Indian Road-Legal &amp; CMVR Homologation Verified</h4>
+          <p style="font-size:13px;color:#0b5c3e;margin:0 0 10px;">{{ car.legal_cert }} · Safety: <strong>{{ car.safety_rating }}</strong></p>
+          <div class="legal-tags">
+            <span class="legal-tag">{{ car.emission_standard }}</span>
+            <span class="legal-tag">HSRP Plate Ready</span>
+            <span class="legal-tag">FASTag Pre-Fitted</span>
+            <span class="legal-tag">ABS + EBD + ESC</span>
+            <span class="legal-tag">ISOFIX Child Mounts</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Key Highlights -->
+      <div class="panel-card">
+        <div class="eyebrow eyebrow-dark" style="margin-bottom:6px;">Trim Highlights · {{ car.variant }}</div>
+        <h2 style="font-size:22px;">What Makes It Special</h2>
+        <p style="color:var(--text-muted);font-size:14px;margin:8px 0 0;">{{ car.summary }}</p>
+        <ul class="feature-list">
+          {% for feat in car.key_features %}
+            <li><span class="check-icon">✓</span><span>{{ feat }}</span></li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <!-- Interactive EMI Calculator -->
+      <div class="panel-card" id="emiCalc" data-onroad="{{ on_road.total }}">
+        <div class="eyebrow eyebrow-dark" style="margin-bottom:6px;">Finance Studio</div>
+        <h2 style="font-size:22px;margin-bottom:14px;">Interactive EMI Estimator</h2>
+        <div style="display:grid;gap:14px;">
+          <div class="field">
+            <label for="emiDown">Down Payment: <strong id="emiDownVal">20%</strong></label>
+            <input id="emiDown" type="range" min="10" max="60" step="5" value="20">
+          </div>
+          <div class="field">
+            <label for="emiRate">Interest Rate: <strong id="emiRateVal">8.9% p.a.</strong></label>
+            <input id="emiRate" type="range" min="7.5" max="12.5" step="0.1" value="8.9">
+          </div>
+          <div class="field">
+            <label for="emiTenure">Loan Tenure: <strong id="emiTenureVal">5 Years</strong></label>
+            <input id="emiTenure" type="range" min="1" max="7" step="1" value="5">
+          </div>
+        </div>
+        <div class="emi-result">
+          <div>
+            <span style="font-size:11.5px;color:#aeb6c0;text-transform:uppercase;letter-spacing:0.08em;">Estimated Monthly EMI</span>
+            <div id="emiLoanAmount" style="font-size:12.5px;color:#d1d5db;margin-top:2px;">Loan: —</div>
+          </div>
+          <strong id="emiMonthly">—</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Sticky Column: Pricing, On-Road Calc, Wishlist & Test Drive -->
+    <aside>
+      <div class="panel-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <span class="chip chip-accent">{{ car.brand }}</span>
+          <span class="chip chip-legal">In Stock · Bay {{ car.bay_code }}</span>
+        </div>
+        <h1 style="font-size:32px;margin-bottom:4px;">{{ car.name }}</h1>
+        <p style="color:var(--text-muted);font-size:14px;margin:0 0 18px;">{{ car.variant }} · {{ car.fuel_type }} · {{ car.body_type }}</p>
+
+        <div style="padding:14px 16px;background:var(--surface-warm);border-radius:12px;border:1px solid var(--border);margin-bottom:18px;">
+          <span style="font-size:11px;text-transform:uppercase;letter-spacing:0.1em;color:var(--text-muted);font-weight:700;">Ex-Showroom Bengaluru</span>
+          <div style="font-family:var(--font-display);font-size:30px;font-weight:700;color:var(--obsidian);">₹{{ car.price_lakhs }} Lakh</div>
+        </div>
+
+        <!-- On-Road Karnataka Estimator -->
+        <div id="onRoadCalc" data-ex-showroom="{{ car.ex_showroom_price }}" data-is-ev="{% if car.is_ev %}1{% else %}0{% endif %}">
+          <div class="field" style="margin-bottom:12px;">
+            <label for="rtoSelect">Estimate Karnataka On-Road Price</label>
+            <select id="rtoSelect">
+              {% for code, label in rto_choices %}
+                <option value="{{ code }}">{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="price-row"><span>Ex-Showroom Price</span><strong>₹{{ car.ex_showroom_price }}</strong></div>
+          <div class="price-row"><span>KA Road Tax / LTT</span><strong id="kaRoadTax">—</strong></div>
+          <div class="price-row"><span>Comprehensive Insurance</span><strong id="kaInsurance">—</strong></div>
+          <div class="price-row"><span>HSRP + FASTag + Reg</span><strong>₹2,850</strong></div>
+          <div class="price-row"><span>TCS (1% above ₹10L)</span><strong id="kaTcs">—</strong></div>
+          <div class="price-row total"><span>Est. On-Road</span><span id="kaTotal">—</span></div>
+          <p id="kaTaxNote" style="font-size:11.5px;color:var(--text-muted);margin:8px 0 18px;"></p>
+        </div>
+
+        <div style="display:grid;gap:10px;">
+          <form method="POST" action="{% url 'showroom:toggle_wishlist' car.slug %}">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <button type="submit" class="btn {% if is_wishlisted %}btn-accent{% else %}btn-outline{% endif %}" style="width:100%;">
+              {% if is_wishlisted %}♥ Saved in Your Shortlist{% else %}♡ Save to Shortlist{% endif %}
+            </button>
+          </form>
+          <a href="{% url 'showroom:compare' %}?cars={{ car.slug }}" class="btn btn-outline" style="width:100%;">Compare With Other Cars</a>
+        </div>
+      </div>
+
+      <!-- Test Drive Booking Card (connected with auth_project.guna) -->
+      <div class="panel-card" id="book-drive">
+        <div class="eyebrow eyebrow-dark" style="margin-bottom:6px;">Floor {{ car.floor.number }} · MG Road Junction</div>
+        <h3 style="font-size:20px;margin-bottom:6px;">Book a Test Drive</h3>
+        <p style="font-size:13px;color:var(--text-muted);margin:0 0 16px;">
+          Pick a slot at Guna Cars Bengaluru. Your booking syncs automatically with your <strong>auth_project.guna</strong> dashboard.
+        </p>
+
+        {% if existing_booking %}
+          <div class="flash success" style="flex-direction:column;align-items:flex-start;gap:4px;">
+            <strong>Active Booking: {{ existing_booking.booking_ref }}</strong>
+            <span style="font-size:12.5px;">{{ existing_booking.preferred_date }} · {{ existing_booking.preferred_slot }} · Bay {{ car.bay_code }}</span>
+            <a href="{% url 'showroom:bookings' %}" style="font-size:12.5px;font-weight:700;text-decoration:underline;">Manage Bookings →</a>
+          </div>
+        {% endif %}
+
+        {% if request.user.is_authenticated %}
+          <form method="POST" action="{% url 'showroom:book_test_drive' car.slug %}" style="display:grid;gap:12px;">
+            {% csrf_token %}
+            <div class="field">
+              <label for="td-date">Preferred Date</label>
+              <input id="td-date" type="date" name="preferred_date" min="{{ min_date }}" value="{{ min_date }}" required>
+            </div>
+            <div class="field">
+              <label for="td-slot">Time Slot</label>
+              <select id="td-slot" name="preferred_slot" required>
+                {% for val, label in slot_choices %}
+                  <option value="{{ val }}">{{ label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="field">
+              <label for="td-phone">Mobile Number (India +91)</label>
+              <input id="td-phone" type="tel" name="phone" placeholder="+91 98450 XXXXX" required>
+            </div>
+            <div class="field">
+              <label for="td-rto">Preferred Registration RTO</label>
+              <select id="td-rto" name="rto_code">
+                {% for code, label in rto_choices %}
+                  <option value="{{ code }}">{{ label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="field">
+              <label for="td-notes">Notes (Optional)</label>
+              <textarea id="td-notes" name="notes" rows="2" placeholder="Exchange car valuation, EV home charger query..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg" style="width:100%;">Confirm Floor {{ car.floor.number }} Test Drive</button>
+          </form>
+        {% else %}
+          <div style="background:var(--surface-warm);border:1px solid var(--border);border-radius:14px;padding:18px;text-align:center;">
+            <p style="font-size:13.5px;color:var(--text-muted);margin:0 0 14px;">
+              Sign in with your <strong>auth_project.guna</strong> account to reserve a test drive slot for the {{ car.full_name }}.
+            </p>
+            <a href="{% url 'login' %}?next={{ request.path|urlencode }}" class="btn btn-primary" style="width:100%;margin-bottom:8px;">Sign In to Book →</a>
+            <a href="{% url 'register' %}?next={{ request.path|urlencode }}" class="btn btn-outline btn-sm" style="width:100%;">New here? Register Account</a>
+          </div>
+        {% endif %}
+      </div>
+    </aside>
+  </div>
+</section>
+
+{% if related_cars %}
+<section class="section section-surface">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow eyebrow-dark">Same Gallery Level</div>
+        <h2>More Vehicles on Floor {{ car.floor.number }}</h2>
+      </div>
+      <a href="{% url 'showroom:floor' car.floor.number %}" class="btn btn-outline">Explore Floor {{ car.floor.number }} →</a>
+    </div>
+    <div class="car-grid car-grid-3">
+      {% for rel in related_cars %}
+        {% include 'showroom/partials/car_card.html' with car=rel %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}
